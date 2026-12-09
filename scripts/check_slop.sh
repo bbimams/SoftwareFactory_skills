@@ -72,7 +72,7 @@ fi
 
 if [[ "$MODE" == "full" ]]; then
   cd "$TARGET_ABS"
-  if command -v ruff >/dev/null 2>&1 && compgen -G "*.py" >/dev/null 2>&1 || find . -maxdepth 3 -name "*.py" -not -path "*/.*" | grep -q .; then
+  if command -v ruff >/dev/null 2>&1 && find . -maxdepth 3 -name "*.py" -not -path "*/.*" | grep -q .; then
     echo "--- Running ruff check ---"
     ruff check . || EXIT_CODE=1
   fi
