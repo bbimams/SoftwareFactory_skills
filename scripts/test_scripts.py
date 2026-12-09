@@ -86,12 +86,46 @@ export function add(a: number, b: number): number {
 
             bad_rep = slop_metrics.analyze_files([bad], root, slop_metrics.Thresholds(), False)
             bad_rules = {f["rule"] for f in bad_rep["findings"]}
+            self.assertIn("ts-ignore", bad_rules)
             self.assertIn("ts-as-any", bad_rules)
             self.assertIn("js-empty-catch", bad_rules)
 
             good_rep = slop_metrics.analyze_files([good], root, slop_metrics.Thresholds(), False)
             self.assertEqual(good_rep["errors"], 0)
             self.assertEqual(good_rep["warnings"], 0)
+
+    def test_ts_ignores_braces_in_comments_and_strings(self) -> None:
+        commented_ts = '''
+// {{{{{{{{{{ unmatched braces in single-line comment
+/* {{{{{{{{{{
+   unmatched braces in block comment
+*/
+export function greet(): string {
+  return "{{{{{{{{{{";
+}
+'''
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            target = root / "commented.ts"
+            target.write_text(commented_ts, encoding="utf-8")
+            rep = slop_metrics.analyze_files([target], root, slop_metrics.Thresholds(), False)
+            self.assertEqual(rep["errors"], 0)
+            self.assertEqual(rep["warnings"], 0)
+
+    def test_check_slop_full_mode_skips_missing_ruff(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "ok.py").write_text("def ok() -> int:\n    return 1\n", encoding="utf-8")
+            check_script = SCRIPT_DIR / "check_slop.sh"
+            res = subprocess.run(
+                ["bash", str(check_script), "--mode", "full", str(root)],
+                env={"PATH": "/usr/bin:/bin"},
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(res.returncode, 0, msg=res.stderr + res.stdout)
+            self.assertNotIn("ruff: command not found", res.stderr + res.stdout)
 
 
 class HookGateTests(unittest.TestCase):

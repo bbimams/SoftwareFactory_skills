@@ -274,28 +274,51 @@ def analyze_python(path: Path, display_path: str, thresholds: Thresholds) -> tup
 TS_RULES: list[tuple[str, str, re.Pattern[str], str]] = [
     ("ts-as-any", "error", re.compile(r"\bas\s+any\b"), "Avoid `as any`; narrow or type the value properly."),
     ("ts-explicit-any", "warn", re.compile(r":\s*any\b"), "Avoid explicit `: any`; define a concrete type or `unknown`."),
-    ("ts-ignore", "error", re.compile(r"@ts-(?:ignore|nocheck)\b"), "Avoid `@ts-ignore` / `@ts-nocheck`; fix the underlying type error."),
     ("js-empty-catch", "error", re.compile(r"\bcatch\s*(?:\([^)]*\))?\s*\{\s*\}"), "Empty `catch` block swallows errors silently."),
+]
+
+TS_DIRECTIVE_RULES: list[tuple[str, str, re.Pattern[str], str]] = [
+    ("ts-ignore", "error", re.compile(r"@ts-(?:ignore|nocheck)\b"), "Avoid `@ts-ignore` / `@ts-nocheck`; fix the underlying type error."),
     ("js-eslint-disable-all", "warn", re.compile(r"eslint-disable(?:-next-line)?\s*$"), "Blanket `eslint-disable` hides lint issues; fix the code or specify rule + reason."),
 ]
+
+TS_STR_RE = re.compile(r"'(?:\\.|[^'\\])*'|\"(?:\\.|[^\"\\])*\"|`(?:\\.|[^`\\])*`")
+TS_COMMENT_RE = re.compile(r"//[^\n]*|/\*[\s\S]*?\*/")
+
+
+def _blank_preserving_newlines(match: re.Match[str]) -> str:
+    """Replace matched text with spaces while keeping line breaks intact."""
+    return "".join("\n" if ch == "\n" else " " for ch in match.group(0))
+
+
+def _scan_ts_rules(lines: list[str], rules: list[tuple[str, str, re.Pattern[str], str]], display_path: str) -> list[Finding]:
+    """Run a list of regex rules against line-numbered TS/JS text."""
+    findings: list[Finding] = []
+    for idx, line in enumerate(lines, start=1):
+        for rule_id, sev, pattern, msg in rules:
+            if pattern.search(line):
+                findings.append(Finding(display_path, idx, rule_id, sev, msg))
+    return findings
 
 
 def analyze_ts_js(path: Path, display_path: str, thresholds: Thresholds) -> list[Finding]:
     """Analyze TypeScript/JavaScript files for anti-slop patterns."""
-    findings: list[Finding] = []
     try:
-        lines = path.read_text(encoding="utf-8").splitlines()
+        source = path.read_text(encoding="utf-8")
     except (OSError, UnicodeDecodeError) as exc:
         return [Finding(display_path, 1, "ts-read-error", "error", f"Read error: {exc}")]
+
+    no_strings = TS_STR_RE.sub(_blank_preserving_newlines, source)
+    code_only = TS_COMMENT_RE.sub(_blank_preserving_newlines, no_strings)
+
+    findings = _scan_ts_rules(no_strings.splitlines(), TS_DIRECTIVE_RULES, display_path)
+    code_lines = code_only.splitlines()
+    findings.extend(_scan_ts_rules(code_lines, TS_RULES, display_path))
 
     brace_depth = 0
     max_depth_seen = 0
     max_depth_line = 1
-    for idx, line in enumerate(lines, start=1):
-        if not line.strip().startswith("//"):
-            for rule_id, sev, pattern, msg in TS_RULES:
-                if pattern.search(line):
-                    findings.append(Finding(display_path, idx, rule_id, sev, msg))
+    for idx, line in enumerate(code_lines, start=1):
         brace_depth += line.count("{") - line.count("}")
         if brace_depth > max_depth_seen:
             max_depth_seen = brace_depth
