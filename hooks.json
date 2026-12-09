@@ -1,0 +1,27 @@
+{
+  "anti-slop-post-edit": {
+    "enabled": false,
+    "PostToolUse": [
+      {
+        "matcher": "write_file|edit_file",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 ./scripts/hook_gate.py",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  },
+  "anti-slop-stop-gate": {
+    "enabled": false,
+    "Stop": [
+      {
+        "type": "command",
+        "command": "python3 ./scripts/hook_gate.py",
+        "timeout": 15
+      }
+    ]
+  }
+}

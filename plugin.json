@@ -1,0 +1,8 @@
+{
+  "name": "software-factory-anti-slop",
+  "version": "1.0.0",
+  "description": "Anti-slop software factory workflows, rules, static metrics, and lifecycle hooks for Antigravity CLI, based on Dex Horthy's 12 Rules and the No AI Slop Manifesto.",
+  "author": "SoftwareFactory Skills",
+  "repository": "https://github.com/bbimams/SoftwareFactory_skills",
+  "logo": "assets/logo.svg"
+}
