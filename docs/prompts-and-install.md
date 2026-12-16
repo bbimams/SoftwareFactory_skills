@@ -83,13 +83,19 @@ Or copy specific skills into `<project>/.agents/skills/` if you only want standa
 /anti-slop-review Audit our current branch against main. Check what code or helpers can be subtracted, verify all checks, and write a concise Attention-Optimized Review Brief.
 ```
 
-### F. Turn Repeated Mistakes into Guardrails
+### F. UI Copy & Surface Cleanup
+
+```text
+/unslop Clean up AI-generated UI copy, eyebrows, stateless badges, and chart clutter in src/pages/Billing.tsx. Use --plan to preview first or --surface to include visual polish.
+```
+
+### G. Turn Repeated Mistakes into Guardrails
 
 ```text
 /compound-eval Review the last 5 commits and the mistakes we fixed during review. Turn the recurring pattern into a deterministic lint rule or regression test.
 ```
 
-### G. Headless Forward-Pressure Automation (`agy -p`)
+### H. Headless Forward-Pressure Automation (`agy -p`)
 
 ```bash
 # Incident-to-PR draft (run in sandboxed auto mode with JSON output)

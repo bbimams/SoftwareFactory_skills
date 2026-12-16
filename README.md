@@ -64,7 +64,7 @@ Add to your project's `.agents/plugins.json`:
 agy plugin list --json
 ```
 
-Inside an interactive `agy` session, run `/skills reload` (or start a new session) and type `/` to see all seven slash commands.
+Inside an interactive `agy` session, run `/skills reload` (or start a new session) and type `/` to see all eight slash commands.
 
 ---
 
@@ -78,6 +78,7 @@ Inside an interactive `agy` session, run `/skills reload` (or start a new sessio
 | `/anti-slop-lint` | Rules 2, 6 | Runs `check_slop.sh` + `slop_metrics.py` (Python AST complexity/duplication/format + TS `as any`/empty catch + diff bloat) + repo linters. |
 | `/factory-verify` | Rules 1, 5, 8 | Executes real runtime checks (tests, `curl`, CLI probes, browser screenshots) and feature-flag safety checks. |
 | `/anti-slop-review` | Rules 10, 12 | Runs pre-handoff subtraction audit, verifies AI disclosure, and writes a 1-screen Attention-Optimized Review Brief. |
+| `/unslop` | Rules 4, 12 | Strips AI-generated UI copy, decorative chrome, chart clutter, and optional visual surface slop (`--surface`) from web screens. |
 | `/compound-eval` | Rule 9 | Converts recurring session failures or review comments into types, lint rules, regression tests, or concise repo rules. |
 
 Plus always-on lightweight invariants in [`rules/AGENTS.md`](rules/AGENTS.md) and opt-in lifecycle gates in [`hooks.json`](hooks.json).
@@ -110,6 +111,10 @@ Plus always-on lightweight invariants in [`rules/AGENTS.md`](rules/AGENTS.md) an
 
 ```text
 /anti-slop-review Audit my current git diff for additive bloat, check what can be subtracted, and produce an Attention-Optimized Review Brief.
+```
+
+```text
+/unslop Clean up AI-generated copy, decorative chrome, and chart clutter in src/components/Dashboard.tsx. Pass --surface for spacing, weight, and alignment cleanup.
 ```
 
 ```text
